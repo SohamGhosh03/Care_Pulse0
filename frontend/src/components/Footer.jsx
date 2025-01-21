@@ -43,7 +43,7 @@ const Footer = () => {
         <hr />
         <div className="content">
           <div>
-            <img src="/logo.png" alt="logo" className="logo-img"/>
+            <img src="https://images.squarespace-cdn.com/content/v1/5a627b8864b05f50863bafb9/1516410486701-L09UX5UONW62SWCWLRIS/CarePulse-logo-small.png" alt="logo" width="250" height="100" />
           </div>
           <div>
             <h4>Quick Links</h4>
@@ -68,15 +68,15 @@ const Footer = () => {
             <h4>Contact</h4>
             <div>
               <FaPhone />
-              <span>999-999-9999</span>
+              <span>+91-9064556862</span>
             </div>
             <div>
               <MdEmail />
-              <span>zeelab@gmail.com</span>
+              <span>sohamgh03@gmail.com</span>
             </div>
             <div>
               <FaLocationArrow />
-              <span>Karachi, Pakistan</span>
+              <span>Kolkata, India</span>
             </div>
           </div>
         </div>

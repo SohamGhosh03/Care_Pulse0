@@ -58,8 +58,7 @@ const Register = () => {
         <h2>Sign Up</h2>
         <p>Please Sign Up To Continue</p>
         <p>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Placeat culpa
-          voluptas expedita itaque ex, totam ad quod error?
+        Register now to seamlessly manage your healthcare needs. Access personalized features, book appointments, and stay connected with your medical records.
         </p>
         <form onSubmit={handleRegistration}>
           <div>
@@ -91,12 +90,6 @@ const Register = () => {
             />
           </div>
           <div>
-            <input
-              type="number"
-              placeholder="NIC"
-              value={nic}
-              onChange={(e) => setNic(e.target.value)}
-            />
             <input
               type={"date"}
               placeholder="Date of Birth"
