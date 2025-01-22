@@ -10,27 +10,17 @@ const Biography = ({imageUrl}) => {
         <div className="banner">
           <p>Biography</p>
           <h3>Who We Are</h3>
+          
           <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Ducimus
-            blanditiis sequi aperiam. Debitis fugiat harum ex maxime illo
-            consequatur mollitia voluptatem omnis nihil nesciunt beatae esse
-            ipsam, sapiente totam aspernatur porro ducimus aperiam nisi. Ex
-            magnam voluptatum consectetur reprehenderit fugiat recusandae aut
-            similique illum natus velit, praesentium nostrum nesciunt. Deleniti,
-            nesciunt laboriosam totam iusto!
+          Welcome to CAREPULSE, your trusted partner in healthcare management. We are a forward-thinking team dedicated to revolutionizing how hospitals operate. With a focus on efficiency, transparency, and care, CAREPULSE integrates cutting-edge technology to simplify complex administrative tasks.
+
+Our mission is to empower healthcare providers by streamlining patient records, appointment scheduling, billing, and more—all in one intuitive platform. At CAREPULSE, we believe in enhancing patient care by minimizing the time spent on paperwork, allowing medical professionals to focus on what truly matters: saving lives.
+
+Driven by innovation and a passion for excellence, CAREPULSE is committed to providing a seamless experience for both patients and staff. Together, we aim to set a new standard in hospital management, ensuring every heartbeat counts.
+
+CAREPULSE: Pulse of Care, Heart of Innovation.
           </p>
-          <p>We are all in 2024!</p>
-          <p>We are working on a MERN STACK PROJECT.</p>
-          <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolores
-            assumenda exercitationem accusamus sit repellendus quo optio dolorum
-            corporis corrupti. Quas similique vel minima veniam tenetur
-            obcaecati atque magni suscipit laboriosam! Veniam vitae minus nihil
-            cupiditate natus provident. Ex illum quasi pariatur odit nisi
-            voluptas illo qui ipsum mollitia. Libero, assumenda?
-          </p>
-          <p>Lorem ipsum dolor sit amet!</p>
-          <p>Coding is fun!</p>
+          
         </div>
       </div>
     </>
