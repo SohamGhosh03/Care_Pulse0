@@ -7,19 +7,21 @@ import axios from "axios";
 const AddNewDoctor = () => {
   const { isAuthenticated, setIsAuthenticated } = useContext(Context);
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [nic, setNic] = useState("");
-  const [dob, setDob] = useState("");
-  const [gender, setGender] = useState("");
-  const [password, setPassword] = useState("");
-  const [doctorDepartment, setDoctorDepartment] = useState("");
-  const [docAvatar, setDocAvatar] = useState("");
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    aadhaar: "",
+    dob: "",
+    gender: "",
+    password: "",
+    doctorDepartment: "",
+  });
+  const [docAvatar, setDocAvatar] = useState(null);
   const [docAvatarPreview, setDocAvatarPreview] = useState("");
 
-  const navigateTo = useNavigate();
+  const navigate = useNavigate();
 
   const departmentsArray = [
     "Pediatrics",
@@ -33,112 +35,146 @@ const AddNewDoctor = () => {
     "ENT",
   ];
 
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
   const handleAvatar = (e) => {
     const file = e.target.files[0];
+    if (!file) return;
+
     const reader = new FileReader();
     reader.readAsDataURL(file);
-    reader.onload = () => {
-      setDocAvatarPreview(reader.result);
+    reader.onloadend = () => {
       setDocAvatar(file);
+      setDocAvatarPreview(reader.result);
     };
   };
 
   const handleAddNewDoctor = async (e) => {
     e.preventDefault();
+
     try {
-      const formData = new FormData();
-      formData.append("firstName", firstName);
-      formData.append("lastName", lastName);
-      formData.append("email", email);
-      formData.append("phone", phone);
-      formData.append("password", password);
-      formData.append("nic", nic);
-      formData.append("dob", dob);
-      formData.append("gender", gender);
-      formData.append("doctorDepartment", doctorDepartment);
-      formData.append("docAvatar", docAvatar);
-      await axios
-        .post("http://localhost:4000/api/v1/user/doctor/addnew", formData, {
+      const submitData = new FormData();
+
+      // Append all form data
+      Object.entries(formData).forEach(([key, value]) => {
+        submitData.append(key, value);
+      });
+
+      // Append avatar
+      submitData.append("docAvatar", docAvatar);
+
+      const { data } = await axios.post(
+        "http://localhost:4000/api/v1/user/doctor/addnew",
+        submitData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
           withCredentials: true,
-          headers: { "Content-Type": "multipart/form-data" },
-        })
-        .then((res) => {
-          toast.success(res.data.message);
-          setIsAuthenticated(true);
-          navigateTo("/");
-          setFirstName("");
-          setLastName("");
-          setEmail("");
-          setPhone("");
-          setNic("");
-          setDob("");
-          setGender("");
-          setPassword("");
-        });
+        }
+      );
+
+      toast.success(data.message);
+      setIsAuthenticated(true);
+      navigate("/");
+
+      // Reset form
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        aadhaar: "",
+        dob: "",
+        gender: "",
+        password: "",
+        doctorDepartment: "",
+      });
+      setDocAvatar(null);
+      setDocAvatarPreview("");
     } catch (error) {
-      toast.error(error.response.data.message);
+      console.error("Error submitting form:", error);
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
 
-  if (!isAuthenticated) {
-    return <Navigate to={"/login"} />;
-  }
+  if (!isAuthenticated) return <Navigate to="/login" />;
+
   return (
     <section className="page">
       <section className="container add-doctor-form">
-        <img src="/logo.png" alt="logo" className="logo"/>
+        <img src="/logo.png" alt="logo" className="logo" />
         <h1 className="form-title">REGISTER A NEW DOCTOR</h1>
         <form onSubmit={handleAddNewDoctor}>
           <div className="first-wrapper">
             <div>
               <img
-                src={
-                  docAvatarPreview ? `${docAvatarPreview}` : "/docHolder.jpg"
-                }
+                src={docAvatarPreview || "/docHolder.jpg"}
                 alt="Doctor Avatar"
               />
-              <input type="file" onChange={handleAvatar} />
+              <input
+                type="file"
+                name="docAvatar"
+                accept="image/*"
+                onChange={handleAvatar}
+                required
+              />
             </div>
             <div>
               <input
                 type="text"
                 placeholder="First Name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleInputChange}
+                required
               />
               <input
                 type="text"
                 placeholder="Last Name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleInputChange}
+                required
               />
               <input
-                type="text"
+                type="email"
                 placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
               />
               <input
-                type="number"
+                type="tel"
                 placeholder="Mobile Number"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+                required
               />
               <input
                 type="number"
-                placeholder="NIC"
-                value={nic}
-                onChange={(e) => setNic(e.target.value)}
+                placeholder="Aadhaar Number"
+                name="aadhaar"
+                value={formData.aadhaar}
+                onChange={handleInputChange}
+                required
               />
               <input
-                type={"date"}
-                placeholder="Date of Birth"
-                value={dob}
-                onChange={(e) => setDob(e.target.value)}
+                type="date"
+                name="dob"
+                value={formData.dob}
+                onChange={handleInputChange}
+                required
               />
               <select
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
+                name="gender"
+                value={formData.gender}
+                onChange={handleInputChange}
+                required
               >
                 <option value="">Select Gender</option>
                 <option value="Male">Male</option>
@@ -147,23 +183,23 @@ const AddNewDoctor = () => {
               <input
                 type="password"
                 placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+                required
               />
               <select
-                value={doctorDepartment}
-                onChange={(e) => {
-                  setDoctorDepartment(e.target.value);
-                }}
+                name="doctorDepartment"
+                value={formData.doctorDepartment}
+                onChange={handleInputChange}
+                required
               >
                 <option value="">Select Department</option>
-                {departmentsArray.map((depart, index) => {
-                  return (
-                    <option value={depart} key={index}>
-                      {depart}
-                    </option>
-                  );
-                })}
+                {departmentsArray.map((dept, index) => (
+                  <option key={index} value={dept}>
+                    {dept}
+                  </option>
+                ))}
               </select>
               <button type="submit">Register New Doctor</button>
             </div>

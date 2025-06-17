@@ -20,6 +20,29 @@ const Register = () => {
 
   const handleRegistration = async (e) => {
     e.preventDefault();
+    if (
+  !firstName.trim() ||
+  !lastName.trim() ||
+  !email.trim() ||
+  !phone.trim() ||
+  !adhar.trim() ||
+  !dob.trim() ||
+  !gender.trim() ||
+  !password.trim()
+) {
+  toast.error("Please fill up the form");
+  return;
+}
+if (!/^\d{10}$/.test(phone)) {
+  toast.error("Phone Number must contain exactly 10 digits!");
+  return;
+}
+
+// Aadhar validation
+if (!/^\d{12}$/.test(adhar)) {
+  toast.error("Aadhar Number must contain exactly 12 digits!");
+  return;
+}
     try {
       await axios
         .post(
@@ -31,7 +54,10 @@ const Register = () => {
           }
         )
         .then((res) => {
-          toast.success(res.data.message);
+          toast.success(res.data.message, {
+    autoClose: 3000,
+    position: "top-right",
+  });
           setIsAuthenticated(true);
           navigateTo("/");
           setFirstName("");
@@ -88,6 +114,13 @@ const Register = () => {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
+            <input
+            type="text"
+            placeholder="Adhar Number"
+             value={adhar}
+             onChange={(e) => setAdhar(e.target.value)}
+            />
+
           </div>
           <div>
             <input

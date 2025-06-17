@@ -1,36 +1,38 @@
-// File: server.js
+// server.js
+
+// ✅ Load environment variables first
+import dotenv from "dotenv";
+dotenv.config();
+
 import app from "./app.js";
-import cloudinary from "cloudinary";
+import connectDB from "./database/dbConnection.js";
 
+// ✅ Import Cloudinary properly (v2 is the official API)
+import { v2 as cloudinary } from "cloudinary";
 
-// Cloudinary configuration
-cloudinary.v2.config({
+// ✅ Configure Cloudinary with environment variables
+cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Start server
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`Server listening at port ${PORT}`);
+// ✅ Safe console logging (avoid printing secrets)
+console.log("✅ Cloudinary configured:", {
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
 });
 
-// File: database/dbConnection.js
-import mongoose from "mongoose";
+const PORT = process.env.PORT || 4000;
 
-export const dbConnection = () => {
-  console.log("MongoDB URI:", process.env.MONGO_URI); // Debugging
-  mongoose
-    .connect(process.env.MONGO_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      dbName: "MERN_STACK_HOSPITAL_MANAGEMENT_SYSTEM",
-    })
-    .then(() => {
-      console.log("Connected to database!");
-    })
-    .catch((err) => {
-      console.log("Some error occurred while connecting to database:", err);
+// ✅ Connect to DB, then start server
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
     });
-};
+  })
+  .catch((err) => {
+    console.error("❌ Database connection failed:", err);
+    process.exit(1);
+  });
