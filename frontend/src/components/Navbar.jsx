@@ -46,6 +46,15 @@ const Navbar = () => {
             <Link to={"/about"} onClick={() => setShow(!show)}>
               About Us
             </Link>
+            <a
+            href="https://tracker-iqp8.onrender.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setShow(!show)}
+>
+            Ambulance
+            </a>
+
           </div>
           {isAuthenticated ? (
             <button className="logoutBtn btn" onClick={handleLogout}>

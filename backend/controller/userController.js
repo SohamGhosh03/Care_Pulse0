@@ -1,8 +1,8 @@
 import { catchAsyncErrors } from "../middlewares/catchAsyncErrors.js";
 import { User } from "../models/userSchema.js";
+import { Appointment } from "../models/appointmentSchema.js";
 import ErrorHandler from "../middlewares/error.js";
 import { generateToken } from "../utils/jwtToken.js";
-import cloudinary from "cloudinary";
 
 // ✅ Patient Registration
 export const patientRegister = catchAsyncErrors(async (req, res, next) => {
@@ -94,18 +94,8 @@ export const addNewAdmin = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// ✅ Doctor Registration
+// ✅ Doctor Registration (no avatar)
 export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
-  if (!req.files || !req.files.docAvatar) {
-    return next(new ErrorHandler("Doctor avatar required", 400));
-  }
-
-  const { docAvatar } = req.files;
-  const allowedFormats = ["image/png", "image/jpeg", "image/webp"];
-  if (!allowedFormats.includes(docAvatar.mimetype)) {
-    return next(new ErrorHandler("Unsupported file format", 400));
-  }
-
   const {
     firstName,
     lastName,
@@ -118,12 +108,24 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
     doctorDepartment,
   } = req.body;
 
+  if (
+    !firstName ||
+    !lastName ||
+    !email ||
+    !phone ||
+    !adhar ||
+    !dob ||
+    !gender ||
+    !password ||
+    !doctorDepartment
+  ) {
+    return next(new ErrorHandler("Please fill out all required fields", 400));
+  }
+
   const isRegistered = await User.findOne({ email });
   if (isRegistered) {
     return next(new ErrorHandler("Doctor with this email already exists", 400));
   }
-
-  const uploadedImage = await cloudinary.uploader.upload(docAvatar.tempFilePath);
 
   const doctor = await User.create({
     firstName,
@@ -136,10 +138,6 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
     password,
     role: "Doctor",
     doctorDepartment,
-    docAvatar: {
-      public_id: uploadedImage.public_id,
-      url: uploadedImage.secure_url,
-    },
   });
 
   res.status(200).json({
@@ -151,11 +149,33 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
 
 // ✅ Get All Doctors
 export const getAllDoctors = catchAsyncErrors(async (req, res, next) => {
-  const doctors = await User.find({ role: "Doctor" });
+  const doctors = await User.find({ role: "Doctor" }).select("firstName lastName doctorDepartment");
 
   res.status(200).json({
     success: true,
     doctors,
+  });
+});
+
+// ✅ Get Doctor Count for Dashboard
+export const getDoctorCount = catchAsyncErrors(async (req, res, next) => {
+  const totalDoctors = await User.countDocuments({ role: "Doctor" });
+
+  res.status(200).json({
+    success: true,
+    totalDoctors,
+  });
+});
+
+// ✅ Get Combined Stats for Dashboard
+export const getDashboardStats = catchAsyncErrors(async (req, res, next) => {
+  const doctorCount = await User.countDocuments({ role: "Doctor" });
+  const appointmentCount = await Appointment.countDocuments();
+
+  res.status(200).json({
+    success: true,
+    doctorCount,
+    appointmentCount,
   });
 });
 
@@ -189,6 +209,8 @@ export const logoutPatient = catchAsyncErrors(async (req, res, next) => {
     .cookie("patientToken", "", {
       httpOnly: true,
       maxAge: 0,
+      secure: true,
+      sameSite: "None",
     })
     .json({
       success: true,

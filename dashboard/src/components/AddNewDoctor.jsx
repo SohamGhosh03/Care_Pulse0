@@ -18,8 +18,6 @@ const AddNewDoctor = () => {
     password: "",
     doctorDepartment: "",
   });
-  const [docAvatar, setDocAvatar] = useState(null);
-  const [docAvatarPreview, setDocAvatarPreview] = useState("");
 
   const navigate = useNavigate();
 
@@ -39,39 +37,15 @@ const AddNewDoctor = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleAvatar = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onloadend = () => {
-      setDocAvatar(file);
-      setDocAvatarPreview(reader.result);
-    };
-  };
-
   const handleAddNewDoctor = async (e) => {
     e.preventDefault();
 
     try {
-      const submitData = new FormData();
-
-      // Append all form data
-      Object.entries(formData).forEach(([key, value]) => {
-        submitData.append(key, value);
-      });
-
-      // Append avatar
-      submitData.append("docAvatar", docAvatar);
-
       const { data } = await axios.post(
-        "http://localhost:4000/api/v1/user/doctor/addnew",
-        submitData,
+        "http://localhost:4000/api/v1/doctor/addnew", // ✅ Fixed URL
+        formData,
         {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+          headers: { "Content-Type": "application/json" },
           withCredentials: true,
         }
       );
@@ -80,7 +54,6 @@ const AddNewDoctor = () => {
       setIsAuthenticated(true);
       navigate("/");
 
-      // Reset form
       setFormData({
         firstName: "",
         lastName: "",
@@ -92,10 +65,7 @@ const AddNewDoctor = () => {
         password: "",
         doctorDepartment: "",
       });
-      setDocAvatar(null);
-      setDocAvatarPreview("");
     } catch (error) {
-      console.error("Error submitting form:", error);
       toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
@@ -105,23 +75,9 @@ const AddNewDoctor = () => {
   return (
     <section className="page">
       <section className="container add-doctor-form">
-        <img src="/logo.png" alt="logo" className="logo" />
         <h1 className="form-title">REGISTER A NEW DOCTOR</h1>
         <form onSubmit={handleAddNewDoctor}>
           <div className="first-wrapper">
-            <div>
-              <img
-                src={docAvatarPreview || "/docHolder.jpg"}
-                alt="Doctor Avatar"
-              />
-              <input
-                type="file"
-                name="docAvatar"
-                accept="image/*"
-                onChange={handleAvatar}
-                required
-              />
-            </div>
             <div>
               <input
                 type="text"

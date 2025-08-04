@@ -193,7 +193,7 @@ export const getUserDetails = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// ✅ Logout Admin
+//  Logout Admin
 export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
   res
     .status(201)
@@ -207,7 +207,7 @@ export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-// ✅ Logout Patient
+//  Logout Patient
 export const logoutPatient = catchAsyncErrors(async (req, res, next) => {
   res
     .status(201)

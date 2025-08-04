@@ -4,7 +4,9 @@ import {
   getAllAppointments,
   postAppointment,
   updateAppointmentStatus,
+  getAppointmentCount,
 } from "../controller/appointmentController.js";
+
 import {
   isAdminAuthenticated,
   isPatientAuthenticated,
@@ -12,12 +14,13 @@ import {
 
 const router = express.Router();
 
-// Patient can post appointments
 router.post("/post", isPatientAuthenticated, postAppointment);
 
-// Admin routes to manage appointments
 router.get("/getall", isAdminAuthenticated, getAllAppointments);
 router.put("/update/:id", isAdminAuthenticated, updateAppointmentStatus);
 router.delete("/delete/:id", isAdminAuthenticated, deleteAppointment);
+
+// ✅ Dashboard: appointment count
+router.get("/dashboard/appointments/count", isAdminAuthenticated, getAppointmentCount);
 
 export default router;

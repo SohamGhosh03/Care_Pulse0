@@ -8,20 +8,36 @@ import { AiFillCloseCircle } from "react-icons/ai";
 
 const Dashboard = () => {
   const [appointments, setAppointments] = useState([]);
+  const [totalAppointments, setTotalAppointments] = useState(0);
+  const [totalDoctors, setTotalDoctors] = useState(3); // 🔥 Fixed doctor count to 3
+
+  const { isAuthenticated, admin } = useContext(Context);
 
   useEffect(() => {
-    const fetchAppointments = async () => {
+    const fetchDashboardData = async () => {
       try {
-        const { data } = await axios.get(
+        // Get all appointments
+        const appointmentRes = await axios.get(
           "http://localhost:4000/api/v1/appointment/getall",
           { withCredentials: true }
         );
-        setAppointments(data.appointments);
+        setAppointments(appointmentRes.data.appointments);
+
+        // Get appointment count
+        const appointmentCountRes = await axios.get(
+          "http://localhost:4000/api/v1/appointment/dashboard/appointments/count",
+          { withCredentials: true }
+        );
+        setTotalAppointments(appointmentCountRes.data.totalAppointments);
+
+        // 🔴 Doctor count is hardcoded, no backend call here
       } catch (error) {
-        setAppointments([]);
+        console.error(error);
+        toast.error("Failed to load dashboard data");
       }
     };
-    fetchAppointments();
+
+    fetchDashboardData();
   }, []);
 
   const handleUpdateStatus = async (appointmentId, status) => {
@@ -40,109 +56,103 @@ const Dashboard = () => {
       );
       toast.success(data.message);
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Error updating status");
     }
   };
 
-  const { isAuthenticated, admin } = useContext(Context);
   if (!isAuthenticated) {
     return <Navigate to={"/login"} />;
   }
 
   return (
-    <>
-      <section className="dashboard page">
-        <div className="banner">
-          <div className="firstBox">
-            <img src="/doc.png" alt="docImg" />
-            <div className="content">
-              <div>
-                <p>Hello ,</p>
-                <h5>
-                  {admin && `${admin.firstName} ${admin.lastName}`}{" "}
-                </h5>
-              </div>
-              <p>
-                Hello I am here to treat you with my best.
-              </p>
+    <section className="dashboard page">
+      <div className="banner">
+        <div className="firstBox">
+          <img src="/doc.png" alt="docImg" />
+          <div className="content">
+            <div>
+              <p>Hello ,</p>
+              <h5>{admin && `${admin.firstName} ${admin.lastName}`}</h5>
             </div>
-          </div>
-          <div className="secondBox">
-            <p>Total Appointments</p>
-            <h3>1500</h3>
-          </div>
-          <div className="thirdBox">
-            <p>Registered Doctors</p>
-            <h3>10</h3>
+            <p>Hello I am here to treat you with my best.</p>
           </div>
         </div>
-        <div className="banner">
-          <h5>Appointments</h5>
-          <table>
-            <thead>
-              <tr>
-                <th>Patient</th>
-                <th>Date</th>
-                <th>Doctor</th>
-                <th>Department</th>
-                <th>Status</th>
-                <th>Visited</th>
-              </tr>
-            </thead>
-            <tbody>
-              {appointments && appointments.length > 0 ? (
-                appointments.map((appointment) => (
-                  <tr key={appointment._id}>
-                    <td>{`${appointment.firstName} ${appointment.lastName}`}</td>
-                    <td>{appointment.appointment_date.substring(0, 16)}</td>
-                    <td>{`${appointment.doctor.firstName} ${appointment.doctor.lastName}`}</td>
-                    <td>{appointment.department}</td>
-                    <td>
-                      <select
-                        className={
-                          appointment.status === "Pending"
-                            ? "value-pending"
-                            : appointment.status === "Accepted"
-                            ? "value-accepted"
-                            : "value-rejected"
-                        }
-                        value={appointment.status}
-                        onChange={(e) =>
-                          handleUpdateStatus(appointment._id, e.target.value)
-                        }
-                      >
-                        <option value="Pending" className="value-pending">
-                          Pending
-                        </option>
-                        <option value="Accepted" className="value-accepted">
-                          Accepted
-                        </option>
-                        <option value="Rejected" className="value-rejected">
-                          Rejected
-                        </option>
-                      </select>
-                    </td>
-                    <td>
-                      {appointment.hasVisited === true ? (
-                        <GoCheckCircleFill className="green" />
-                      ) : (
-                        <AiFillCloseCircle className="red" />
-                      )}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6" style={{ textAlign: "center" }}>
-                    No Appointments Found!
+        <div className="secondBox">
+          <p>Total Appointments</p>
+          <h3>{totalAppointments}</h3>
+        </div>
+        <div className="thirdBox">
+          <p>Registered Doctors</p>
+          <h3>{totalDoctors}</h3>
+        </div>
+      </div>
+
+      <div className="banner">
+        <h5>Appointments</h5>
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Date</th>
+              <th>Doctor</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Visited</th>
+            </tr>
+          </thead>
+          <tbody>
+            {appointments && appointments.length > 0 ? (
+              appointments.map((appointment) => (
+                <tr key={appointment._id}>
+                  <td>{`${appointment.firstName} ${appointment.lastName}`}</td>
+                  <td>{appointment.appointment_date.substring(0, 16)}</td>
+                  <td>{`${appointment.doctor.firstName} ${appointment.doctor.lastName}`}</td>
+                  <td>{appointment.department}</td>
+                  <td>
+                    <select
+                      className={
+                        appointment.status === "Pending"
+                          ? "value-pending"
+                          : appointment.status === "Accepted"
+                          ? "value-accepted"
+                          : "value-rejected"
+                      }
+                      value={appointment.status}
+                      onChange={(e) =>
+                        handleUpdateStatus(appointment._id, e.target.value)
+                      }
+                    >
+                      <option value="Pending" className="value-pending">
+                        Pending
+                      </option>
+                      <option value="Accepted" className="value-accepted">
+                        Accepted
+                      </option>
+                      <option value="Rejected" className="value-rejected">
+                        Rejected
+                      </option>
+                    </select>
+                  </td>
+                  <td>
+                    {appointment.hasVisited ? (
+                      <GoCheckCircleFill className="green" />
+                    ) : (
+                      <AiFillCloseCircle className="red" />
+                    )}
                   </td>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6" style={{ textAlign: "center" }}>
+                  No Appointments Found!
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 };
 

@@ -1,4 +1,3 @@
-// models/doctorSchema.js
 import mongoose from "mongoose";
 
 const doctorSchema = new mongoose.Schema({
@@ -38,11 +37,7 @@ const doctorSchema = new mongoose.Schema({
   doctorDepartment: {
     type: String,
     required: [true, "Please provide department"],
-  },
-  docAvatar: {
-    public_id: String,
-    url: String,
-  },
+  }
 });
 
-export default mongoose.model("Doctor", doctorSchema);
+export const Doctor = mongoose.model("Doctor", doctorSchema);

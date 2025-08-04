@@ -1,58 +1,66 @@
-import Doctor from "../models/doctorSchema.js";
-import cloudinary from "../utils/cloudinary.js";
-import fs from "fs";
-import path from "path";
+import { Doctor } from "../models/doctorSchema.js";
+import { catchAsyncErrors } from "../middlewares/catchAsyncErrors.js";
+import ErrorHandler from "../middlewares/error.js";
 
-export const registerDoctor = async (req, res) => {
-  try {
-    const {
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-      aadhaar,
-      dob,
-      gender,
-      doctorDepartment,
-    } = req.body;
+// Register a new doctor
+export const registerDoctor = catchAsyncErrors(async (req, res, next) => {
+  const {
+    firstName,
+    lastName,
+    email,
+    phone,
+    aadhaar,
+    dob,
+    gender,
+    password,
+    doctorDepartment,
+  } = req.body;
 
-    const avatarFile = req.file;
-
-    if (!avatarFile) {
-      return res.status(400).json({ message: "Doctor avatar is required" });
-    }
-
-    // Upload image to Cloudinary
-    const result = await cloudinary.uploader.upload(avatarFile.path, {
-      folder: "hospital/doctors",
-    });
-
-    // Remove local file after upload
-    fs.unlinkSync(avatarFile.path);
-
-    const doctor = await Doctor.create({
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-      aadhaar,
-      dob,
-      gender,
-      doctorDepartment,
-      docAvatar: {
-        public_id: result.public_id,
-        url: result.secure_url,
-      },
-    });
-
-    res.status(201).json({
-      message: "Doctor registered successfully",
-      doctor,
-    });
-  } catch (error) {
-    console.error("❌ Error registering doctor:", error);
-    res.status(500).json({ message: "Internal Server Error" });
+  if (
+    !firstName ||
+    !lastName ||
+    !email ||
+    !phone ||
+    !aadhaar ||
+    !dob ||
+    !gender ||
+    !password ||
+    !doctorDepartment
+  ) {
+    return next(new ErrorHandler("Please provide all required fields", 400));
   }
-};
+
+  const doctorExists = await Doctor.findOne({ email });
+  if (doctorExists) {
+    return next(
+      new ErrorHandler("Doctor with this email already exists", 409)
+    );
+  }
+
+  const newDoctor = await Doctor.create({
+    firstName,
+    lastName,
+    email,
+    phone,
+    aadhaar,
+    dob,
+    gender,
+    password,
+    doctorDepartment,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: "Doctor Registered Successfully",
+    doctor: newDoctor,
+  });
+});
+
+// Get all registered doctors
+export const getAllDoctors = catchAsyncErrors(async (req, res, next) => {
+  const doctors = await Doctor.find().select("-password -__v");
+  res.status(200).json({
+    success: true,
+    doctors,
+  });
+});
